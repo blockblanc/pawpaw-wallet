@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PawPaw Prototype</title>
+<meta name="description" content="Clickable prototype of PawPaw Wallet: a self-custody wallet that is also a pet. No real keys, no network, demo only.">
+<style>
+  :root{
+    --bg:#fff6ef; --card:#ffffff; --ink:#3b2e4a; --muted:#8a7c99; --accent:#ff8fab; --accent-2:#ffd166; --mint:#9be7c4; --sky:#a8d8ff; --line:#f1e4dc; --danger:#ff6b6b; --ring-bg:#f3e9e2; --sky1:#cfe9ff; --sky2:#fff1d6;
+    --shadow:0 10px 30px rgba(80,50,90,.10);
+  }
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#1f1a2b; --card:#2a2338; --ink:#f4eefa; --muted:#b2a6c4; --line:#3a324b; --ring-bg:#3a324b; --sky1:#2b2550; --sky2:#3a324b; --shadow:0 10px 30px rgba(0,0,0,.35);} }
+  :root[data-theme="dark"]{ --bg:#1f1a2b; --card:#2a2338; --ink:#f4eefa; --muted:#b2a6c4; --line:#3a324b; --ring-bg:#3a324b; --sky1:#2b2550; --sky2:#3a324b; --shadow:0 10px 30px rgba(0,0,0,.35);}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:16px}
+  .note{max-width:420px;font-size:13px;color:var(--muted);text-align:center;margin:0 0 12px}
+  .phone{width:100%;max-width:390px;height:780px;max-height:calc(100vh - 80px);background:var(--card);border-radius:36px;box-shadow:var(--shadow);border:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;position:relative}
+  .screen{display:none;flex:1;flex-direction:column;padding:22px 20px 16px;overflow-y:auto}
+  .screen.active{display:flex}
+  h1{font-size:26px;margin:8px 0 6px;line-height:1.15}
+  h2{font-size:19px;margin:6px 0}
+  p{margin:6px 0;line-height:1.45}
+  .muted{color:var(--muted);font-size:14px}
+  .btn{display:block;width:100%;border:0;border-radius:18px;padding:15px 18px;font-size:16px;font-weight:700;background:var(--accent);color:#fff;cursor:pointer;margin-top:10px;font-family:inherit}
+  .btn.secondary{background:var(--line);color:var(--ink)}
+  .btn.ghost{background:transparent;color:var(--muted);font-weight:600}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .choice{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .pick{border:2px solid var(--line);border-radius:24px;padding:18px 10px;text-align:center;cursor:pointer;background:var(--card)}
+  .pick:hover,.pick.sel{border-color:var(--accent);background:rgba(255,143,171,.08)}
+  .pick .e{font-size:64px;display:block}
+  input{width:100%;font-size:18px;padding:14px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);margin-top:10px;font-family:inherit}
+  .words{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+  .w{background:var(--bg);border-radius:12px;padding:9px 8px;font-size:14px;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .w b{color:var(--muted);font-weight:600;margin-right:6px;font-size:12px}
+  .pet-stage{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 0 2px;position:relative}
+  .ring{position:relative;width:230px;height:230px;display:flex;align-items:center;justify-content:center}
+  .ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+  .ring circle{fill:none;stroke-width:10;stroke-linecap:round}
+  .ring .bgc{stroke:var(--ring-bg)}
+  .ring .fgc{stroke:var(--mint);transition:stroke-dasharray .6s ease}
+  .pet{font-size:120px;line-height:1;filter:drop-shadow(0 8px 10px rgba(0,0,0,.12));user-select:none;cursor:pointer;transition:filter .4s}
+  .pet.shiny{filter:drop-shadow(0 0 14px rgba(255,209,102,.9)) drop-shadow(0 8px 10px rgba(0,0,0,.12))}
+  .idle{animation:breathe 3s ease-in-out infinite}
+  .bounce{animation:bounce .6s ease}
+  .wiggle{animation:wiggle .5s ease}
+  .zoom{animation:zoomies .9s ease}
+  .sad{filter:grayscale(.6) drop-shadow(0 8px 10px rgba(0,0,0,.12))}
+  @keyframes breathe{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-4px) scale(1.03)}}
+  @keyframes bounce{0%{transform:translateY(0)}40%{transform:translateY(-26px) scale(1.08)}70%{transform:translateY(0) scale(.96)}100%{transform:translateY(0)}}
+  @keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+  @keyframes zoomies{0%{transform:translateX(0)}25%{transform:translateX(-70px) scaleX(-1)}50%{transform:translateX(70px)}75%{transform:translateX(-30px) scaleX(-1)}100%{transform:translateX(0)}}
+  .bubble{min-height:46px;background:var(--bg);border-radius:18px;padding:10px 14px;font-size:14px;text-align:center;margin:4px 0 8px}
+  .stats{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin:2px 2px 8px}
+  .stats b{color:var(--ink)}
+  .balance{display:flex;align-items:center;justify-content:center;gap:10px;font-size:22px;font-weight:800;margin:0 0 6px}
+  .balance button{border:0;background:var(--line);border-radius:10px;padding:4px 8px;cursor:pointer;font-size:14px}
+  .care{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px}
+  .care button{border:0;background:var(--bg);border-radius:18px;padding:12px 4px;font-family:inherit;cursor:pointer;color:var(--ink);font-size:12px;font-weight:700}
+  .care button span{display:block;font-size:26px;margin-bottom:4px}
+  .care button.need{outline:2px solid var(--accent-2)}
+  nav{display:flex;border-top:1px solid var(--line);background:var(--card)}
+  nav button{flex:1;border:0;background:transparent;padding:10px 0 12px;font-size:10.5px;font-weight:700;color:var(--muted);cursor:pointer;font-family:inherit}
+  nav button span{display:block;font-size:22px;margin-bottom:2px}
+  nav button.on{color:var(--accent)}
+  .lesson{border:2px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:10px;display:flex;align-items:center;gap:12px;cursor:pointer}
+  .lesson .ic{font-size:28px}
+  .lesson.done{border-color:var(--mint)}
+  .lesson.locked{opacity:.5;cursor:default}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--line);color:var(--muted);margin-left:6px}
+  .toast{position:absolute;left:16px;right:16px;bottom:86px;background:var(--ink);color:var(--card);padding:12px 14px;border-radius:16px;font-size:14px;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none;text-align:center}
+  .toast.show{opacity:1;transform:translateY(0)}
+  .quiz button{display:block;width:100%;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px;margin-top:8px;font-size:15px;cursor:pointer;font-family:inherit}
+  .quiz button.ok{border-color:var(--mint);background:rgba(155,231,196,.18)}
+  .quiz button.bad{border-color:var(--danger)}
+  .garden{background:linear-gradient(180deg,rgba(155,231,196,.25),transparent);border-radius:22px;padding:14px;margin-top:8px}
+  .row{display:flex;gap:8px;align-items:center}
+  .row input{margin-top:0}
+  .growl{border:2px dashed var(--danger);border-radius:16px;padding:10px 12px;font-size:14px;margin-top:10px;display:none}
+  .growl.show{display:block}
+  .card{border:2px solid var(--line);border-radius:18px;padding:14px;margin-top:10px}
+  .friends{display:flex;gap:10px;overflow-x:auto;padding:6px 0}
+  .friend{flex:0 0 auto;text-align:center;font-size:12px;color:var(--muted)}
+  .friend .e{display:block;font-size:40px}
+  .qr{width:140px;height:140px;margin:10px auto;background:repeating-conic-gradient(var(--ink) 0 25%,var(--card) 0 50%) 0 0/20px 20px;border-radius:12px;opacity:.8}
+  .topbar{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
+  .choice.three{grid-template-columns:repeat(3,1fr);gap:8px}
+  .choice.three .pick{padding:14px 4px;font-size:13px}
+  .choice.three .pick .e{font-size:44px}
+  .room{width:100%;border-radius:26px;padding:6px 0 8px;background:linear-gradient(180deg,var(--sky1),var(--sky2));position:relative;display:flex;flex-direction:column;align-items:center}
+  .room .sky{position:absolute;top:10px;right:14px;font-size:26px}
+  .room .where{position:absolute;top:10px;left:14px;font-size:26px}
+  .things{display:flex;gap:6px;justify-content:center;margin-top:2px}
+  .thing{width:42px;height:42px;border-radius:14px;background:var(--card);display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;border:0;font-family:inherit}
+  .thing.off{opacity:.3;filter:grayscale(1)}
+  .leash{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+  .leash button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px 2px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+  .leash button span{display:block;font-size:22px}
+  .leash button.on{border-color:var(--accent);background:rgba(255,143,171,.10)}
+  .list{list-style:none;padding:0;margin:8px 0 0;font-size:14px}
+  .list li{padding:5px 0;border-bottom:1px solid var(--line)}
+  .list li:last-child{border-bottom:0}
+  .diary{font-size:13px;color:var(--muted)}
+  .diary div{padding:5px 0;border-bottom:1px dashed var(--line)}
+  .ask{display:flex;gap:8px;margin-top:8px}
+  .ask .btn{margin-top:0;padding:10px}
+  .topbar button{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:13px;font-family:inherit}
+</style>
+</head>
+<body>
+<p class="note">PawPaw Wallet, clickable prototype. Demo words, play money, no network. Nothing here is real. Break things.</p>
+<div class="phone" id="phone">
+
+  <!-- 1 welcome -->
+  <section class="screen active" id="s-welcome">
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center">
+      <div style="font-size:84px">🐾</div>
+      <h1>Hi. I'm going to be your wallet.</h1>
+      <p class="muted">Pick who I am. You can't choose wrong.</p>
+      <div class="choice">
+        <div class="pick" data-species="cat" onclick="pickOne(this);pickSpecies(this)"><span class="e">🐱</span><b>Cat</b><div class="muted">purrs while syncing</div></div>
+        <div class="pick" data-species="dog" onclick="pickOne(this);pickSpecies(this)"><span class="e">🐶</span><b>Dog</b><div class="muted">woofs on confirm</div></div>
+      </div>
+      <button class="btn" id="b-welcome" disabled onclick="go('s-rhythm')">Next</button>
+    </div>
+  </section>
+
+  <!-- 1b rhythm -->
+  <section class="screen" id="s-rhythm">
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center">
+      <div class="pet idle">🥚</div>
+      <h1>When are you most awake?</h1>
+      <p class="muted">I'll keep the same hours as you.</p>
+      <div class="choice">
+        <div class="pick" onclick="pickOne(this);pickRhythm('owl')"><span class="e">🦉</span><b>Night owl</b><div class="muted">dark look · one nudge at 21:00</div></div>
+        <div class="pick" onclick="pickOne(this);pickRhythm('early')"><span class="e">🌅</span><b>5am club</b><div class="muted">light look · one nudge at 07:00</div></div>
+      </div>
+      <button class="btn" id="b-rhythm" disabled onclick="go('s-where')">Next</button>
+      <p class="muted" style="font-size:12px">Stays on your phone. Change it any time.</p>
+    </div>
+  </section>
+
+  <!-- 1c where -->
+  <section class="screen" id="s-where">
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center">
+      <div class="pet idle">🥚</div>
+      <h1>Where do I live?</h1>
+      <p class="muted">Pure looks. Every home is the same size, whatever is in the wallet.</p>
+      <div class="choice three">
+        <div class="pick" onclick="pickOne(this);pickWhere('🛶','houseboat')"><span class="e">🛶</span><b>Houseboat</b><div class="muted">on the canal</div></div>
+        <div class="pick" onclick="pickOne(this);pickWhere('🏙️','rooftop')"><span class="e">🏙️</span><b>Rooftop</b><div class="muted">in the city</div></div>
+        <div class="pick" onclick="pickOne(this);pickWhere('🌲','cabin')"><span class="e">🌲</span><b>Cabin</b><div class="muted">in the woods</div></div>
+      </div>
+      <button class="btn" id="b-where" disabled onclick="go('s-name')">Next</button>
+    </div>
+  </section>
+
+  <!-- 2 name -->
+  <section class="screen" id="s-name">
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center">
+      <div class="pet idle" id="pet-name">🥚</div>
+      <h1>What's my name?</h1>
+      <input id="in-name" placeholder="Mochi" maxlength="16" oninput="document.getElementById('b-name').disabled=!this.value.trim()">
+      <button class="btn" id="b-name" disabled onclick="setName()">That's my name</button>
+    </div>
+  </section>
+
+  <!-- 3 egg / backup -->
+  <section class="screen" id="s-egg">
+    <div class="topbar"><span>🥚 Egg stage</span><span>Lesson 1 of 5</span></div>
+    <div style="text-align:center"><div class="pet idle" style="font-size:90px">🥚</div></div>
+    <h2 id="egg-title">These 12 words are my birth certificate.</h2>
+    <p class="muted">If your phone dies, these words bring me back, with everything inside me. Nobody else has them. Not us, not anyone. Write them on paper. Never in a screenshot.</p>
+    <div class="words" id="words"></div>
+    <p class="muted" style="font-size:12px">Demo words. A real wallet would never show words that look like these.</p>
+    <button class="btn" onclick="go('s-verify')">I wrote them down</button>
+  </section>
+
+  <!-- 4 verify -->
+  <section class="screen" id="s-verify">
+    <div class="topbar"><span>🥚 Egg stage</span><span>Hatching…</span></div>
+    <div style="text-align:center"><div class="pet idle" id="pet-verify" style="font-size:90px">🥚</div></div>
+    <h2>Quick check. What was word <span id="v-n"></span>?</h2>
+    <p class="muted">Backups that were never checked are the number one way people lose their coins. So we check. Every pet does this once.</p>
+    <div class="quiz" id="v-opts"></div>
+    <p class="bubble" id="v-msg" style="display:none"></p>
+  </section>
+
+  <!-- 5 hatch -->
+  <section class="screen" id="s-hatch">
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center">
+      <div class="pet bounce" id="pet-hatch">🐣</div>
+      <h1 id="hatch-title">I hatched!</h1>
+      <p class="muted">Backup verified. You already did the hardest thing most people never do. I have 0 coins and that is completely fine.</p>
+      <p class="muted">🏷️ First collar unlocked</p>
+      <button class="btn" onclick="startHome()">Take me home</button>
+    </div>
+  </section>
+
+  <!-- 6 home -->
+  <section class="screen" id="s-home">
+    <div class="topbar"><span id="h-stage">🐣 Kitten</span><button onclick="toggleTheme()">☀️/🌙</button></div>
+    <div class="pet-stage room">
+      <span class="where" id="h-where" onclick="showToast('Home: ' + S.whereName + '. The same size for everybody.')">🛶</span>
+      <span class="sky" id="h-sky">☀️</span>
+      <div class="ring">
+        <svg viewBox="0 0 230 230"><circle class="bgc" cx="115" cy="115" r="104"></circle><circle class="fgc" id="ringfg" cx="115" cy="115" r="104" stroke-dasharray="0 653"></circle></svg>
+        <div class="pet idle" id="pet" onclick="petTap()">🐱</div>
+      </div>
+      <div class="things" id="things"></div>
+    </div>
+    <div class="pet-stage">
+      <div class="stats"><span>🔥 streak <b id="streak">1</b></span><span onclick="showToast('Security score. Tap a care action to raise it. Balance never counts.')">✨ security <b id="score">40</b>/100</span><span>🏷️ <b id="tags">1</b></span></div>
+    </div>
+    <div class="balance"><span id="bal">0.000 XMR</span><button onclick="toggleBal()" title="Shake to hide">👁</button></div>
+    <div class="bubble" id="say">Hi! I'm <b id="h-name">Mochi</b>. Water me once a day and I'm happy.</div>
+    <div class="care">
+      <button id="c-water" class="need" onclick="care('water')"><span>💧</span>Water</button>
+      <button id="c-feed" onclick="care('feed')"><span>🍖</span>Feed</button>
+      <button id="c-play" onclick="care('play')"><span>🎾</span>Play</button>
+      <button id="c-bath" onclick="care('bath')"><span>🛁</span>Bath</button>
+    </div>
+    <p class="muted" style="font-size:12px;text-align:center;margin-top:10px">Water = open and sync · Feed = receive · Play = send · Bath = security hygiene</p>
+  </section>
+
+  <!-- 7 school -->
+  <section class="screen" id="s-school">
+    <h2>🎓 Paw School</h2>
+    <p class="muted">Two minutes each. Every lesson ends with a real action, not just a quiz.</p>
+    <div id="lessons"></div>
+  </section>
+
+  <!-- 8 lesson -->
+  <section class="screen" id="s-lesson">
+    <div class="topbar"><button onclick="go('s-school')">← School</button><span id="l-step"></span></div>
+    <div id="l-body"></div>
+  </section>
+
+  <!-- 9 garden -->
+  <section class="screen" id="s-garden">
+    <h2>🌱 The Garden</h2>
+    <p class="muted">Play money. Nothing here is real. Break things.</p>
+    <div class="garden">
+      <div class="row" style="justify-content:space-between"><span>Garden balance</span><b id="g-bal">10.00 play-XMR</b></div>
+      <p class="muted" style="margin-top:10px">Send to Sam. Scan or paste an address.</p>
+      <div class="row"><input id="g-addr" placeholder="paste address…" value=""><button class="btn secondary" style="width:auto;margin:0;padding:12px" onclick="scanAddr()">📷 Scan</button></div>
+      <div class="growl" id="growl">😾 <b>Growl.</b> The address you pasted is not the one you scanned. Someone may have swapped your clipboard. I blocked it. (Scam lesson 3: clipboard swap.)</div>
+      <div class="row" style="margin-top:10px"><input id="g-amt" type="number" step="0.5" min="0.5" value="0.5"><button class="btn" style="width:auto;margin:0;padding:12px 16px" onclick="gardenSend()">Send</button></div>
+      <p class="muted" style="margin-top:10px">Practice sends: <b id="g-count">0</b>/3. Three good sends and the real Play action unlocks.</p>
+    </div>
+    <div class="card"><b>Try the scam</b><p class="muted">Tap Scan, then tap <button class="btn ghost" style="display:inline;width:auto;padding:0;margin:0" onclick="poison()">paste a different address</button> to see what the Growl trick does.</p></div>
+  </section>
+
+  <!-- 10 friends -->
+  <section class="screen" id="s-friends">
+    <h2>🤝 Friends</h2>
+    <p class="muted">Social is off by default. Pets meet in person: scan each other's code. Nobody ever sees an address or a balance, only a pet.</p>
+    <div class="card" style="text-align:center"><b id="f-card">Mochi · Kitten · 🏷️ 1</b><div class="qr"></div><div class="muted">Your pet's card. That's all it shares.</div></div>
+    <div class="card"><b>Met so far</b><div class="friends" id="friends"><div class="friend"><span class="e">🐶</span>Biscuit<br>Street smart</div><div class="friend"><span class="e">🐱</span>Nori<br>Ninja 🥷</div></div><p class="muted">At a meetup, a friend can send your pet a treat. That is how most people get their first coins here: from a human, not an exchange.</p><button class="btn secondary" onclick="treat()">Simulate: Nori sends a treat 🍪</button><button class="btn secondary" onclick="checkin()">Simulate: check in at a meetup 🎟️</button></div>
+  </section>
+
+  <!-- 11 leash -->
+  <section class="screen" id="s-leash">
+    <h2>🦮 Leash</h2>
+    <p class="muted">Pocket money, not the keys to the house. I can only ever spend what is in my pouch.</p>
+    <div class="card" id="leash-lock"><b>🔒 Opens after the Guardian lesson</b><p class="muted">Off by default, and not for day one. In this demo you can peek.</p><button class="btn secondary" onclick="S.leashOpen=true;renderLeash()">Peek anyway (demo)</button></div>
+    <div id="leash-body" style="display:none">
+      <div class="card">
+        <div class="row" style="justify-content:space-between"><span>👛 My pouch</span><b id="p-bal">5.00 play-XMR</b></div>
+        <div class="row" style="justify-content:space-between;margin-top:4px"><span class="muted">Your main wallet and savings</span><span class="muted">🔒 out of reach</span></div>
+        <p class="muted" style="font-size:12px;margin-top:8px">Limits set by you, kept by plain code: at most <b>1.00 a week</b>, at most <b>0.25 per payment</b>. Used this week: <b id="p-week">0.00</b>.</p>
+      </div>
+      <div class="leash" id="leash">
+        <button data-l="0" onclick="setLeash(0)"><span>🔗</span>On leash</button>
+        <button data-l="1" onclick="setLeash(1)"><span>🧵</span>Long leash</button>
+        <button data-l="2" onclick="setLeash(2)"><span>🦮</span>Unleashed</button>
+      </div>
+      <p class="bubble" id="leash-say" style="margin-top:8px"></p>
+      <div id="leash-ask"></div>
+      <button class="btn" onclick="dayPass()">Let a day pass ☀️</button>
+      <button class="btn secondary" onclick="whistle()">📯 Whistle: come back</button>
+      <div class="card"><b>Who I may pay</b>
+        <ul class="list">
+          <li id="li-bury">🦴 Bury bones: into your own savings</li>
+          <li>🍪 Treats for Nori and Biscuit</li>
+          <li>💝 Tip the open-source developer you picked</li>
+          <li class="muted">🚫 Trading: never. New addresses: never.</li>
+        </ul>
+      </div>
+      <div class="card"><b>📔 Diary</b><div class="diary" id="diary"><div>Nothing yet. Let a day pass.</div></div></div>
+    </div>
+  </section>
+
+  <nav id="nav" style="display:none">
+    <button class="on" data-s="s-home" onclick="tab(this)"><span>🏠</span>Home</button>
+    <button data-s="s-school" onclick="tab(this)"><span>🎓</span>School</button>
+    <button data-s="s-garden" onclick="tab(this)"><span>🌱</span>Garden</button>
+    <button data-s="s-friends" onclick="tab(this)"><span>🤝</span>Friends</button>
+    <button data-s="s-leash" onclick="tab(this);renderLeash()"><span>🦮</span>Leash</button>
+  </nav>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const DEMO_WORDS = ['kitten','canal','lantern','pepper','mitten','harbor','velvet','biscuit','meadow','pocket','tulip','cobble'];
+const S = { species:'cat', name:'Mochi', emoji:'🐱', streak:1, score:0, tags:0, bal:0, hideBal:false, fed:false, played:false, bathed:false, lessons:[false,false,false,false,false], garden:0, scanned:'', gardenBal:10, rhythm:'early', where:'🛶', whereName:'houseboat', poster:false, leashOpen:false, leash:0, pouch:5, week:0, day:0, saved:0, diary:[] };
+const $ = id => document.getElementById(id);
+
+function go(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $(id).classList.add('active'); }
+function showToast(t){ const el=$('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2600); }
+function toggleTheme(){ const r=document.documentElement; r.dataset.theme = r.dataset.theme==='dark' ? 'light' : 'dark'; setSky(); }
+function setSky(){ $('h-sky').textContent = document.documentElement.dataset.theme==='dark' ? '🌙' : '☀️'; }
+function pickOne(el){ el.parentElement.querySelectorAll('.pick').forEach(p=>p.classList.remove('sel')); el.classList.add('sel'); }
+function pickRhythm(r){ S.rhythm=r; document.documentElement.dataset.theme = r==='owl' ? 'dark' : 'light'; $('b-rhythm').disabled=false; }
+function pickWhere(e,n){ S.where=e; S.whereName=n; $('b-where').disabled=false; }
+
+function pickSpecies(el){ S.species=el.dataset.species; S.emoji = S.species==='cat'?'🐱':'🐶'; $('b-welcome').disabled=false; }
+function setName(){ S.name = $('in-name').value.trim() || 'Mochi'; renderWords(); go('s-egg'); }
+function renderWords(){ $('words').innerHTML = DEMO_WORDS.map((w,i)=>`<div class="w"><b>${i+1}</b>${w}</div>`).join(''); }
+let vIndex = 6;
+document.addEventListener('DOMContentLoaded', ()=>{
+  vIndex = Math.floor(Math.random()*12);
+});
+function setupVerify(){
+  $('v-n').textContent = vIndex+1;
+  const right = DEMO_WORDS[vIndex];
+  const pool = DEMO_WORDS.filter(w=>w!==right).sort(()=>Math.random()-.5).slice(0,2);
+  const opts = [right,...pool].sort(()=>Math.random()-.5);
+  $('v-opts').innerHTML = opts.map(o=>`<button onclick="verify(this,'${o}')">${o}</button>`).join('');
+  $('v-msg').style.display='none';
+}
+function verify(btn, w){
+  const right = DEMO_WORDS[vIndex];
+  if(w===right){ btn.classList.add('ok'); S.score=40; S.tags=1; setTimeout(()=>{ $('pet-hatch').textContent = S.species==='cat'?'🐱':'🐶'; go('s-hatch'); },500); }
+  else { btn.classList.add('bad'); const m=$('v-msg'); m.style.display='block'; m.textContent = "Not that one. No stress, look at your paper again. This is exactly why we check now and not when it matters."; }
+}
+const _go = go;
+go = function(id){ _go(id); if(id==='s-verify') setupVerify(); };
+
+function startHome(){ $('nav').style.display='flex'; $('pet').textContent=S.emoji; $('h-name').textContent=S.name; $('f-card').textContent = `${S.name} · Kitten · 🏷️ 1`; $('h-where').textContent=S.where; setSky(); renderLessons(); updateRing(); go('s-home'); say(`Hi! I'm <b>${S.name}</b>. Welcome to our ${S.whereName}. ${S.rhythm==='owl'?'I stay up late with you: one nudge a day, at 21:00.':'I get up early with you: one nudge a day, at 07:00.'}`); }
+function tab(btn){ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); go(btn.dataset.s); }
+function updateRing(){ const c = 2*Math.PI*104; const v = Math.max(0,Math.min(100,S.score)); $('ringfg').setAttribute('stroke-dasharray', `${c*v/100} ${c}`); $('score').textContent=v; $('streak').textContent=S.streak; $('tags').textContent=S.tags; $('pet').classList.toggle('shiny', v>=70); $('bal').textContent = S.hideBal ? '•••••' : `${S.bal.toFixed(3)} XMR`; renderThings(); }
+const THINGS = [
+  {e:'🔐', name:'A little safe under the bed', how:'you verified your backup', has:()=>true},
+  {e:'🪴', name:'A plant that grows with your streak', how:'you water me (open the app) every day', has:()=>!$('c-water').classList.contains('need')},
+  {e:'🥣', name:'A food bowl with my name', how:'you receive your first coins', has:()=>S.bal>0},
+  {e:'🪧', name:'A "beware of the pet" sign on the door', how:'you finish the scam lesson', has:()=>S.lessons[2]},
+  {e:'🖼️', name:'A poster of that night', how:'you check in at a meetup', has:()=>S.poster},
+  {e:'🧥', name:'The yearly conference costume', how:'you come to the conference', has:()=>false}
+];
+function renderThings(){ $('things').innerHTML = THINGS.map((t,i)=>`<button class="thing ${t.has()?'':'off'}" onclick="thingTap(${i})">${t.e}</button>`).join(''); }
+function thingTap(i){ const t=THINGS[i]; showToast(t.has() ? `${t.name}. Here because ${t.how}.` : `Not here yet. Appears when ${t.how}. Never for sale.`); }
+function anim(cls){ const p=$('pet'); p.classList.remove('idle','bounce','wiggle','zoom'); void p.offsetWidth; p.classList.add(cls); setTimeout(()=>{p.classList.remove(cls); p.classList.add('idle');}, 1000); }
+function say(t){ $('say').innerHTML=t; }
+function toggleBal(){ S.hideBal=!S.hideBal; updateRing(); say(S.hideBal ? 'Shake trick: balance hidden. Handy on a crowded tram.' : 'Balance visible again.'); }
+function petTap(){ anim('wiggle'); say(S.species==='cat' ? 'Purr. (Slow blink.)' : 'Woof! (Tail wag.)'); }
+
+function care(k){
+  if(k==='water'){ if($('c-water').classList.contains('need')){ $('c-water').classList.remove('need'); S.streak+=0; anim('bounce'); say('Synced. Streak kept 🔥 That is the whole daily habit: open me once. A plant moved in 🪴'); } else say('Already watered today. Tomorrow again. Streak counts opening, never spending.'); }
+  if(k==='feed'){ anim('wiggle'); say(`Feeding = receiving. This is ${S.name}'s receive code. Show it to a friend.<div class="qr" style="width:90px;height:90px;margin:8px auto 0"></div>`); }
+  if(k==='play'){ if(S.garden<3){ anim('wiggle'); say('Play = sending real coins. Finish 3 practice sends in the 🌱 Garden first, then this unlocks. No rush.'); } else { anim('zoom'); say('Zoomies! A real send would happen here: pick a friend, scan, confirm, done.'); } }
+  if(k==='bath'){ if(!S.bathed){ S.bathed=true; S.score+=20; anim('bounce'); say('Bath = security hygiene. PIN set ✅ (+20 security). Next bath: verify a backup word, or update the app.'); } else if(S.score<100){ S.score=Math.min(100,S.score+15); anim('bounce'); say('App updated ✅ (+15). Shiny fur means a healthy wallet, not a rich one.'); } else say('Squeaky clean. Nothing to fix today.'); }
+  updateRing();
+}
+
+const LESSONS = [
+  {ic:'🥚', t:'Your words, your pet', sub:'Backup. Who can see what.', cards:[
+    'Your 12 words are the only thing that can bring me back. No company has a copy. That is the point, and the responsibility.',
+    'Anyone with the words has the coins. Nobody who is honest will ever ask for them. Not "support", not a friend, not an app.',
+    'Paper beats screenshots. Screenshots sync to clouds; clouds get breached.'],
+    q:{ask:'Who can restore your wallet if your phone breaks?', opts:['Only someone with the 12 words','The app company','Your phone brand'], ok:0},
+    action:'Real action: you already verified a word when I hatched. ✅'},
+  {ic:'🍖', t:'Receive, send, fees', sub:'How coins actually move.', cards:[
+    'Receiving = showing a code. Nothing to type. Each time you can show a fresh code, so nobody can link your payments.',
+    'Sending = scanning a code and confirming. The network charges a small fee to include it. Fees are shown before you confirm, always.',
+    'Confirmed means the network agreed. I will miaow or woof when that happens.'],
+    q:{ask:'What do you show to receive coins?', opts:['Your 12 words','Your receive code','Your password'], ok:1},
+    action:'Real action: tap 🍖 Feed on the home screen and look at your receive code.'},
+  {ic:'😾', t:'Scams: the greatest hits', sub:'Fake support, clipboard swap, "send 1 get 2".', cards:[
+    'Fake support: nobody from a wallet will message you first. Ever.',
+    'Clipboard swap: malware replaces the address you copied. Always compare the first and last 4 characters with the one you scanned. I growl when they differ.',
+    '"Send me 1, I send back 2" is older than the internet. It never comes back.'],
+    q:{ask:'Someone writes: "Wallet support here, send your words to verify." You:', opts:['Send them, it is support','Block. Nobody honest asks for words','Send only 6 of them'], ok:1},
+    action:'Real action: in the 🌱 Garden, try the clipboard swap and watch the Growl.'},
+  {ic:'🥷', t:'Privacy basics', sub:'Why change matters. Your own node.', cards:[
+    'On most coins, everyone can see every payment forever. Monero hides amounts and addresses by default. That is why I speak it first.',
+    'When I sync through someone else\'s server, that server learns which payments are yours. Running your own node, or using Tor, fixes that.',
+    'Privacy is not hiding. It is choosing who gets to know.'],
+    q:{ask:'Who learns about your payments if you sync through a public server?', opts:['Nobody, it is encrypted','That server','Only your friends'], ok:1},
+    action:'Real action (Ninja path): switch on Tor or set your own node in settings.'},
+  {ic:'🛡️', t:'Guardian: when things go wrong', sub:'Lost phone, cold storage, inheritance.', cards:[
+    'Lost phone: new phone, type the 12 words, I come back with everything. This is why we checked the backup first.',
+    'Savings you do not touch go to a "sleep" wallet, ideally offline. Spending money stays with me.',
+    'Inheritance: someone you trust should know where the paper is. Not what is on it.'],
+    q:{ask:'Your phone falls in the canal. Your coins are:', opts:['Gone','Safe, restore with the 12 words','Only safe if you emailed yourself the words'], ok:1},
+    action:'Real action: tell one person where the paper lives.'}
+];
+function renderLessons(){
+  $('lessons').innerHTML = LESSONS.map((l,i)=>{
+    const done = S.lessons[i]; const locked = i>0 && !S.lessons[i-1];
+    return `<div class="lesson ${done?'done':''} ${locked?'locked':''}" ${locked?'':`onclick="openLesson(${i})"`}><span class="ic">${l.ic}</span><div><b>${l.t}</b>${done?'<span class="tag">done</span>':''}${locked?'<span class="tag">locked</span>':''}<div class="muted">${l.sub}</div></div></div>`;
+  }).join('') + `<p class="muted" style="margin-top:14px">Experts: a 10-question placement test skips straight to the adult pet. Nobody is forced through the basics.</p>`;
+}
+let L = {i:0, step:0};
+function openLesson(i){ L={i,step:0}; renderLesson(); go('s-lesson'); }
+function renderLesson(){
+  const l = LESSONS[L.i]; const n = l.cards.length;
+  if(L.step < n){ $('l-step').textContent = `Card ${L.step+1} of ${n}`; $('l-body').innerHTML = `<div style="text-align:center;font-size:64px;margin:20px 0">${l.ic}</div><h2>${l.t}</h2><p style="font-size:17px">${l.cards[L.step]}</p><button class="btn" onclick="L.step++;renderLesson()">${L.step===n-1?'Quiz me':'Next'}</button>`; }
+  else if(L.step === n){ $('l-step').textContent='Quiz'; $('l-body').innerHTML = `<h2>${l.q.ask}</h2><div class="quiz">${l.q.opts.map((o,k)=>`<button onclick="answer(this,${k})">${o}</button>`).join('')}</div><p class="bubble" id="l-msg" style="display:none"></p>`; }
+  else { $('l-step').textContent='Done'; $('l-body').innerHTML = `<div style="text-align:center;font-size:64px;margin:20px 0">${S.emoji}</div><h2>Lesson done.</h2><p>${l.action}</p><p class="muted">The pet grew a little. Growth = knowledge + habits + time. Never money.</p><button class="btn" onclick="go('s-school')">Back to school</button><button class="btn secondary" onclick="tab(document.querySelector('nav button'))">Home</button>`; }
+}
+function answer(btn,k){
+  const l = LESSONS[L.i];
+  if(k===l.q.ok){ btn.classList.add('ok'); if(!S.lessons[L.i]){ S.lessons[L.i]=true; S.score=Math.min(100,S.score+8); if(L.i===2){ S.tags++; showToast('🏷️ Scam-radar badge unlocked'); } renderLessons(); updateRing(); checkStage(); } setTimeout(()=>{L.step++;renderLesson();},600); }
+  else { btn.classList.add('bad'); const m=$('l-msg'); m.style.display='block'; m.textContent='Not quite. Nothing lost, try another.'; }
+}
+function checkStage(){ const learned = S.lessons.filter(Boolean).length; if(learned>=3 && S.garden>=3){ $('h-stage').textContent='🐈 Street smart'; $('f-card').textContent=`${S.name} · Street smart · 🏷️ ${S.tags}`; showToast('🐈 Street smart! Scam lessons + 3 practice sends + habits.'); } }
+
+function scanAddr(){ S.scanned='4A1bPawPawDemo…k9Qz'; $('g-addr').value=S.scanned; $('growl').classList.remove('show'); showToast('Scanned Sam\'s code (demo).'); }
+function poison(){ if(!S.scanned){ showToast('Scan first, then paste.'); return; } $('g-addr').value='4A1bEviLDemo…x7Mn'; }
+function gardenSend(){
+  const addr=$('g-addr').value.trim(); const amt=parseFloat($('g-amt').value)||0;
+  if(!addr){ showToast('Scan or paste an address first.'); return; }
+  if(S.scanned && addr!==S.scanned){ $('growl').classList.add('show'); return; }
+  if(amt<=0 || amt>S.gardenBal){ showToast('Not enough play money. Try 0.5.'); return; }
+  S.gardenBal-=amt; $('g-bal').textContent=`${S.gardenBal.toFixed(2)} play-XMR`; S.garden++; $('g-count').textContent=Math.min(3,S.garden); $('growl').classList.remove('show');
+  showToast(S.garden>=3 ? '🎾 Three good sends. The real Play action is unlocked.' : `Sent ${amt} play-XMR to Sam. Fee: 0.0002. Confirmed in the garden.`);
+  if(S.garden>=3) checkStage();
+}
+function treat(){ S.bal+=0.05; anim('zoom'); updateRing(); go("s-home"); document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.s==='s-home')); say('🍪 Nori sent a treat! Zoomies! Your first real coins came from a human, not an exchange. Feed = receive, remember?'); }
+function checkin(){ if(S.poster){ showToast('Already checked in tonight.'); return; } S.poster=true; S.tags++; updateRing(); go('s-home'); document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.s==='s-home')); anim('bounce'); say('🎟️ Checked in at the meetup. New collar tag, and a poster of tonight is on our wall 🖼️ Nothing left the phone.'); }
+
+// ----- Leash: the pet as an agent with pocket money -----
+const WEEK_CAP = 1.0, PAY_CAP = 0.25;
+const LEASH_SAY = [
+  'On leash: I ask, you decide. Every time.',
+  'Long leash: I follow the rule you wrote. Today\'s rule: bury 0.10 every day.',
+  'Unleashed: I decide by myself, inside the pouch and your list. Read my diary. Whistle when you want.'
+];
+function buryWord(){ return S.species==='cat' ? 'hid it under the sofa' : 'buried it in the garden'; }
+function renderLeash(){
+  const open = S.leashOpen || S.lessons[4];
+  $('leash-lock').style.display = open ? 'none' : 'block';
+  $('leash-body').style.display = open ? 'block' : 'none';
+  if(!open) return;
+  document.querySelectorAll('#leash button').forEach(b=>b.classList.toggle('on', +b.dataset.l===S.leash));
+  $('p-bal').textContent = `${S.pouch.toFixed(2)} play-XMR`;
+  $('p-week').textContent = S.week.toFixed(2);
+  $('li-bury').textContent = S.species==='cat' ? '🛋️ Hide coins under the sofa: into your own savings' : '🦴 Bury bones: into your own savings';
+  if(!$('leash-say').textContent) $('leash-say').textContent = LEASH_SAY[S.leash];
+  $('diary').innerHTML = S.diary.length ? S.diary.slice().reverse().map(d=>`<div>${d}</div>`).join('') : '<div>Nothing yet. Let a day pass.</div>';
+}
+function setLeash(n){ S.leash=n; $('leash-ask').innerHTML=''; $('leash-say').textContent = LEASH_SAY[n]; renderLeash(); }
+function log(t){ S.diary.push(`Day ${S.day}: ${t}`); }
+function room(amt){ return Math.min(amt, PAY_CAP, WEEK_CAP - S.week, S.pouch); }
+function act(kind, amt){
+  amt = Math.round(room(amt)*100)/100;
+  if(amt <= 0){ log(S.pouch<=0 ? 'My pouch is empty. I did nothing.' : 'That was my pocket money for this week. I stopped.'); $('leash-say').textContent = S.pouch<=0 ? 'Pouch empty. I wait for you.' : 'Weekly limit reached. I stop here, even if I wanted more.'; return; }
+  S.pouch -= amt; S.week += amt;
+  if(kind==='bury'){ S.saved += amt; log(`I ${buryWord()}: ${amt.toFixed(2)} into your savings.`); $('leash-say').textContent = `I ${buryWord()}: ${amt.toFixed(2)}. Still yours, just put away.`; }
+  if(kind==='treat'){ const f = Math.random()<.5 ? 'Nori' : 'Biscuit'; log(`I gave ${f} a treat: ${amt.toFixed(2)}.`); $('leash-say').textContent = `I gave ${f} a treat 🍪 (${amt.toFixed(2)}).`; }
+  if(kind==='tip'){ log(`I tipped the developer on your list: ${amt.toFixed(2)}.`); $('leash-say').textContent = `I tipped the developer you picked 💝 (${amt.toFixed(2)}).`; }
+}
+function dayPass(){
+  S.day++; if((S.day-1)%7===0 && S.day>1){ S.week=0; log('New week. My limit starts again.'); }
+  $('leash-ask').innerHTML='';
+  if(S.leash===0){
+    $('leash-say').textContent = `Shall I put 0.10 away for you?`;
+    $('leash-ask').innerHTML = `<div class="ask"><button class="btn" onclick="answerAsk(true)">Yes</button><button class="btn secondary" onclick="answerAsk(false)">Not today</button></div>`;
+  } else if(S.leash===1){ act('bury', 0.10); }
+  else {
+    const mood = S.species==='cat' ? ['bury','bury','treat','tip'] : ['treat','treat','bury','tip'];
+    const kind = mood[Math.floor(Math.random()*mood.length)];
+    act(kind, [0.05,0.10,0.15,0.25][Math.floor(Math.random()*4)]);
+  }
+  renderLeash();
+}
+function answerAsk(yes){ $('leash-ask').innerHTML=''; if(yes) act('bury',0.10); else { log('I asked. You said not today. Fine by me.'); $('leash-say').textContent='No problem. I am just as happy.'; } renderLeash(); }
+function whistle(){ const back=S.pouch; S.pouch=0; S.leash=0; $('leash-ask').innerHTML=''; S.day = S.day||1; log(`📯 You whistled. I came back. ${back.toFixed(2)} returned to your wallet.`); $('leash-say').textContent = 'Back on the leash. Everything stopped, the pouch is back with you. I am just as happy here.'; renderLeash(); showToast('📯 Whistle: all stopped, pouch returned.'); }
+</script>
+</body>
+</html>
