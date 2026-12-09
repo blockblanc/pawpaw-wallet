@@ -50,22 +50,23 @@ The pet grows from 🥚 egg (backup verified = hatch) to 🐣 kitten/puppy, 🐈
 
 **The Garden** is a sandbox with play money. Newcomers send, receive and mess up before anything is real.
 
-Three more design pieces:
+Four more design pieces:
 
 - 🥚 **Onboarding**: cat or dog, then two playful questions (night owl or 5am club, where your pet lives). Every question sets something real, nothing leaves the phone. [onboarding.md](docs/onboarding.md)
 - 🏡 **The pet's world**: a small canal town where each wallet feature is a place and every object in the pet's home is a memory of something you did. Nothing is bought. [world.md](docs/world.md)
 - 🦮 **Unleashed**: an opt-in agent mode. The pet gets pocket money in its own pouch and acts alone inside limits written in plain code: your approved list only, no trading, one tap to call it back, a diary of every action. Later phase, after legal and security review. [unleashed.md](docs/unleashed.md)
+- 🥷 **Shadow mode**: when a payment is private, the pet wears a cap and a mask. Always on for privacy coins, a switch for others, and never a mask that is not true. [shadow-mode.md](docs/shadow-mode.md)
 
 ## Prototype
 
-Open [prototype/index.html](prototype/index.html) in a browser (phone or desktop). It walks through onboarding (pick a pet, two playful questions, hatch it by backing it up), the home with the care loop, health ring and memory objects, a Paw School lesson, the Garden, and the Leash tab (the pet as an agent with pocket money, play money only). No real keys, no network, demo words only.
+Open [prototype/index.html](prototype/index.html) in a browser (phone or desktop). It walks through onboarding (pick a pet, two playful questions, hatch it by backing it up), the home with the care loop, health ring and memory objects, a Paw School lesson, the Garden (with Shadow mode on Monero, Solana and Bitcoin), and the Leash tab (the pet as an agent with pocket money, play money only). No real keys, no network, demo words only.
 
 ## Tech
 
 - Fork of [Cake Wallet](https://github.com/cake-tech/cake_wallet) (Flutter, MIT): one codebase for Android and iOS, Monero first-class, Bitcoin, own-node support, no login server. [Why Cake](docs/why-fork-cake.md).
 - The pet layer is a separate package over Cake's screens, rebased on upstream monthly.
 - Pet engine runs offline and deterministic: hunger and thirst are computed from timestamps when the app opens. No push server, no analytics.
-- Coins at launch: Monero and Bitcoin.
+- Coins: everything Cake Wallet supports, plus Zcash, Zano and Dash. Privacy coins first.
 - Reproducible builds and an F-Droid release are part of the roadmap.
 
 ## What we refuse

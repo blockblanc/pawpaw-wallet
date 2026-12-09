@@ -79,6 +79,13 @@
   .row input{margin-top:0}
   .growl{border:2px dashed var(--danger);border-radius:16px;padding:10px 12px;font-size:14px;margin-top:10px;display:none}
   .growl.show{display:block}
+  .coins{display:flex;gap:6px;margin-top:10px}
+  .coins button{flex:1;border:2px solid var(--line);background:none;color:inherit;border-radius:999px;padding:8px 4px;font:inherit;font-size:13px;cursor:pointer}
+  .coins button.on{border-color:currentColor;font-weight:700}
+  .shadow{display:flex;gap:10px;align-items:center;border:2px solid var(--line);border-radius:16px;padding:10px 12px;margin-top:10px;font-size:14px;cursor:pointer}
+  .shadow.on{background:#1d1b2e;color:#f3efff;border-color:#1d1b2e}
+  .shadow.on .muted{color:#c9c3e6}
+  .shadow .sm{font-size:30px;line-height:1}
   .card{border:2px solid var(--line);border-radius:18px;padding:14px;margin-top:10px}
   .friends{display:flex;gap:10px;overflow-x:auto;padding:6px 0}
   .friend{flex:0 0 auto;text-align:center;font-size:12px;color:var(--muted)}
@@ -243,6 +250,12 @@
     <p class="muted">Play money. Nothing here is real. Break things.</p>
     <div class="garden">
       <div class="row" style="justify-content:space-between"><span>Garden balance</span><b id="g-bal">10.00 play-XMR</b></div>
+      <div class="coins" id="g-coins">
+        <button class="on" data-c="XMR" onclick="setCoin('XMR')">Monero</button>
+        <button data-c="SOL" onclick="setCoin('SOL')">Solana</button>
+        <button data-c="BTC" onclick="setCoin('BTC')">Bitcoin</button>
+      </div>
+      <div class="shadow" id="g-shadow" onclick="toggleShadow()"><span class="sm" id="g-mask">🥷</span><div><b id="g-shadow-t">Shadow mode: always on</b><div class="muted" id="g-shadow-d"></div></div></div>
       <p class="muted" style="margin-top:10px">Send to Sam. Scan or paste an address.</p>
       <div class="row"><input id="g-addr" placeholder="paste address…" value=""><button class="btn secondary" style="width:auto;margin:0;padding:12px" onclick="scanAddr()">📷 Scan</button></div>
       <div class="growl" id="growl">😾 <b>Growl.</b> The address you pasted is not the one you scanned. Someone may have swapped your clipboard. I blocked it. (Scam lesson 3: clipboard swap.)</div>
@@ -304,7 +317,7 @@
 
 <script>
 const DEMO_WORDS = ['kitten','canal','lantern','pepper','mitten','harbor','velvet','biscuit','meadow','pocket','tulip','cobble'];
-const S = { species:'cat', name:'Mochi', emoji:'🐱', streak:1, score:0, tags:0, bal:0, hideBal:false, fed:false, played:false, bathed:false, lessons:[false,false,false,false,false], garden:0, scanned:'', gardenBal:10, rhythm:'early', where:'🛶', whereName:'houseboat', poster:false, leashOpen:false, leash:0, pouch:5, week:0, day:0, saved:0, diary:[] };
+const S = { species:'cat', name:'Mochi', emoji:'🐱', streak:1, score:0, tags:0, bal:0, hideBal:false, fed:false, played:false, bathed:false, lessons:[false,false,false,false,false], garden:0, scanned:'', gardenBal:10, coin:'XMR', shadow:true, rhythm:'early', where:'🛶', whereName:'houseboat', poster:false, leashOpen:false, leash:0, pouch:5, week:0, day:0, saved:0, diary:[] };
 const $ = id => document.getElementById(id);
 
 function go(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $(id).classList.add('active'); }
@@ -339,7 +352,7 @@ const _go = go;
 go = function(id){ _go(id); if(id==='s-verify') setupVerify(); };
 
 function startHome(){ $('nav').style.display='flex'; $('pet').textContent=S.emoji; $('h-name').textContent=S.name; $('f-card').textContent = `${S.name} · Kitten · 🏷️ 1`; $('h-where').textContent=S.where; setSky(); renderLessons(); updateRing(); go('s-home'); say(`Hi! I'm <b>${S.name}</b>. Welcome to our ${S.whereName}. ${S.rhythm==='owl'?'I stay up late with you: one nudge a day, at 21:00.':'I get up early with you: one nudge a day, at 07:00.'}`); }
-function tab(btn){ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); go(btn.dataset.s); }
+function tab(btn){ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); go(btn.dataset.s); if(btn.dataset.s==='s-garden') renderShadow(); }
 function updateRing(){ const c = 2*Math.PI*104; const v = Math.max(0,Math.min(100,S.score)); $('ringfg').setAttribute('stroke-dasharray', `${c*v/100} ${c}`); $('score').textContent=v; $('streak').textContent=S.streak; $('tags').textContent=S.tags; $('pet').classList.toggle('shiny', v>=70); $('bal').textContent = S.hideBal ? '•••••' : `${S.bal.toFixed(3)} XMR`; renderThings(); }
 const THINGS = [
   {e:'🔐', name:'A little safe under the bed', how:'you verified your backup', has:()=>true},
@@ -419,13 +432,21 @@ function checkStage(){ const learned = S.lessons.filter(Boolean).length; if(lear
 
 function scanAddr(){ S.scanned='4A1bPawPawDemo…k9Qz'; $('g-addr').value=S.scanned; $('growl').classList.remove('show'); showToast('Scanned Sam\'s code (demo).'); }
 function poison(){ if(!S.scanned){ showToast('Scan first, then paste.'); return; } $('g-addr').value='4A1bEviLDemo…x7Mn'; }
+const SHADOW = {
+  XMR:{fixed:true,  on:'Shadow mode: always on', d:'Monero hides sender, receiver and amount by itself. I never take the mask off here.'},
+  SOL:{fixed:false, on:'Shadow mode: on', off:'Shadow mode: off. Tap to put the mask on', d:'Hides the amount and which coin. Sender and receiver stay visible, for now.', dOff:'A normal Solana payment. Everybody can see sender, receiver and amount.'},
+  BTC:{none:true, off:'No shadow on Bitcoin', dOff:'Bitcoin is public. Everybody can see sender, receiver and amount. I will not wear a mask that is not true.'}
+};
+function setCoin(c){ S.coin=c; S.shadow = !!SHADOW[c].fixed; document.querySelectorAll('#g-coins button').forEach(b=>b.classList.toggle('on', b.dataset.c===c)); $('g-bal').textContent=`${S.gardenBal.toFixed(2)} play-${c}`; renderShadow(); }
+function toggleShadow(){ const m=SHADOW[S.coin]; if(m.fixed){ showToast('Always on for Monero. Nothing to switch.'); return; } if(m.none){ showToast('Bitcoin has no shadow. Public by design.'); return; } S.shadow=!S.shadow; renderShadow(); }
+function renderShadow(){ const m=SHADOW[S.coin]; const on=S.shadow; $('g-shadow').classList.toggle('on', on); $('g-mask').textContent = on ? '🥷' : S.emoji; $('g-shadow-t').textContent = on ? m.on : m.off; $('g-shadow-d').textContent = on ? m.d : m.dOff; }
 function gardenSend(){
   const addr=$('g-addr').value.trim(); const amt=parseFloat($('g-amt').value)||0;
   if(!addr){ showToast('Scan or paste an address first.'); return; }
   if(S.scanned && addr!==S.scanned){ $('growl').classList.add('show'); return; }
   if(amt<=0 || amt>S.gardenBal){ showToast('Not enough play money. Try 0.5.'); return; }
-  S.gardenBal-=amt; $('g-bal').textContent=`${S.gardenBal.toFixed(2)} play-XMR`; S.garden++; $('g-count').textContent=Math.min(3,S.garden); $('growl').classList.remove('show');
-  showToast(S.garden>=3 ? '🎾 Three good sends. The real Play action is unlocked.' : `Sent ${amt} play-XMR to Sam. Fee: 0.0002. Confirmed in the garden.`);
+  S.gardenBal-=amt; $('g-bal').textContent=`${S.gardenBal.toFixed(2)} play-${S.coin}`; S.garden++; $('g-count').textContent=Math.min(3,S.garden); $('growl').classList.remove('show');
+  showToast(S.garden>=3 ? '🎾 Three good sends. The real Play action is unlocked.' : (S.shadow ? `🥷 Sent in the shadows: ${amt} play-${S.coin} to Sam. ` : `Sent ${amt} play-${S.coin} to Sam, in the open. `) + 'Confirmed in the garden.');
   if(S.garden>=3) checkStage();
 }
 function treat(){ S.bal+=0.05; anim('zoom'); updateRing(); go("s-home"); document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.s==='s-home')); say('🍪 Nori sent a treat! Zoomies! Your first real coins came from a human, not an exchange. Feed = receive, remember?'); }
