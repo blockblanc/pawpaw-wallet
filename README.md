@@ -59,7 +59,7 @@ Four more design pieces:
 
 ## Prototype
 
-Open [prototype/index.html](prototype/index.html) in a browser (phone or desktop). It walks through onboarding (pick a pet, two playful questions, hatch it by backing it up), the home with the care loop, health ring and memory objects, a Paw School lesson, the Garden (with Shadow mode on Monero, Solana and Bitcoin), and the Leash tab (the pet as an agent with pocket money, play money only). No real keys, no network, demo words only. The pictures are the current art direction: a hand-drawn, lo-fi look, a dark fluffy kitten on an Amsterdam houseboat. The cat comes first; the puppy is a placeholder.
+Open [prototype/index.html](prototype/index.html) in a browser (phone or desktop). It walks through onboarding (pick a pet, two playful questions, hatch it by backing it up), the home with the care loop, health ring and memory objects, a Paw School lesson, the Garden (with Shadow mode on Monero, Solana and Bitcoin), and the Leash tab (the pet as an agent with pocket money, play money only). No real keys, no network, demo words only. The pictures are the current art direction: a hand-drawn, lo-fi look, a dark fluffy kitten in Amsterdam, with a houseboat, a rooftop or a thatched Dutch farm as its home. The cat comes first; the puppy is a stand-in.
 
 ## Tech
 

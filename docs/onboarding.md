@@ -8,9 +8,9 @@ Cat or dog is the pick. Two more playful questions shape the pet and set real de
 ## 🐾 The flow (3 questions, under 30 seconds, then the egg)
 | # | Question | What it sets in the pet | What it sets in the wallet |
 |---|---|---|---|
-| 1 | 🐱 Cat or 🐶 dog? | skin, sounds, body language | nothing (pure skin) |
+| 1 | 🐱 Are you a cat or 🐶 dog person? | skin, sounds, body language | nothing (pure skin) |
 | 2 | 🦉 Night owl or 🌅 5am club? | when the pet is awake, sleepy or snoring | dark or light theme · the hour of the one daily nudge · when "water day" resets |
-| 3 | 🏠 Where does your pet live? Houseboat on the canal · city rooftop · cabin in the woods | the starting home (see [world.md](world.md)) | nothing (pure look) |
+| 3 | 🏠 Where does your pet live? Houseboat on the canal · city rooftop · Dutch farm with a thatched roof | the starting home (see [world.md](world.md)) | nothing (pure look) |
 
 Then: egg → backup → hatch, as in [gamification.md](gamification.md).
 
