@@ -250,6 +250,12 @@
       <div class="stats"><span>🔥 streak <b id="streak">1</b></span><span onclick="showToast('Security score. Tap a care action to raise it. Balance never counts.')">✨ security <b id="score">40</b>/100</span><span>🏷️ <b id="tags">1</b></span></div>
     </div>
     <div class="balance"><span id="bal">0.000 XMR</span><button onclick="toggleBal()" title="Shake to hide">👁</button></div>
+    <div class="coins" id="h-coins" style="margin:0 0 8px">
+      <button class="on" data-c="XMR" onclick="homeCoin('XMR')">🥷 Monero</button>
+      <button data-c="SOL" onclick="homeCoin('SOL')">Solana</button>
+      <button data-c="ETH" onclick="homeCoin('ETH')">Ethereum</button>
+      <button data-c="BTC" onclick="homeCoin('BTC')">Bitcoin</button>
+    </div>
     <div class="bubble" id="say">Hi! I'm <b id="h-name">Mochi</b>. Water me once a day and I'm happy.</div>
     <div class="care">
       <button id="c-water" class="need" onclick="care('water')"><span>💧</span>Water</button>
@@ -282,6 +288,7 @@
       <div class="coins" id="g-coins">
         <button class="on" data-c="XMR" onclick="setCoin('XMR')">Monero</button>
         <button data-c="SOL" onclick="setCoin('SOL')">Solana</button>
+        <button data-c="ETH" onclick="setCoin('ETH')">Ethereum</button>
         <button data-c="BTC" onclick="setCoin('BTC')">Bitcoin</button>
       </div>
       <div class="shadow" id="g-shadow" onclick="toggleShadow()"><span class="sm" id="g-mask">🥷</span><div><b id="g-shadow-t">Shadow mode: always on</b><div class="muted" id="g-shadow-d"></div></div></div>
@@ -346,7 +353,7 @@
 
 <script>
 const DEMO_WORDS = ['kitten','canal','lantern','pepper','mitten','harbor','velvet','biscuit','meadow','pocket','tulip','cobble'];
-const S = { species:'cat', name:'Mochi', emoji:'🐱', streak:1, score:0, tags:0, bal:0, hideBal:false, fed:false, played:false, bathed:false, lessons:[false,false,false,false,false], garden:0, scanned:'', gardenBal:10, coin:'XMR', shadow:true, rhythm:'early', where:'🛶', whereName:'houseboat', poster:false, leashOpen:false, leash:0, pouch:5, week:0, day:0, saved:0, diary:[] };
+const S = { species:'cat', name:'Mochi', emoji:'🐱', streak:1, score:0, tags:0, bal:0, hideBal:false, fed:false, played:false, bathed:false, lessons:[false,false,false,false,false], garden:0, scanned:'', gardenBal:10, coin:'XMR', homeCoin:'XMR', shadow:true, rhythm:'early', where:'🛶', whereName:'houseboat', poster:false, leashOpen:false, leash:0, pouch:5, week:0, day:0, saved:0, diary:[] };
 const $ = id => document.getElementById(id);
 
 function go(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $(id).classList.add('active'); }
@@ -389,7 +396,7 @@ go = function(id){ _go(id); if(id==='s-verify') setupVerify(); };
 
 function startHome(){ $('nav').style.display='flex'; setScene(); $('h-name').textContent=S.name; $('f-card').textContent = `${S.name} · Kitten · 🏷️ 1`; $('h-where').textContent=S.where; setSky(); renderLessons(); updateRing(); go('s-home'); say(`Hi! I'm <b>${S.name}</b>. Welcome to our ${S.whereName}. ${S.rhythm==='owl'?'I stay up late with you: one nudge a day, at 21:00.':'I get up early with you: one nudge a day, at 07:00.'}`); }
 function tab(btn){ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on')); btn.classList.add('on'); go(btn.dataset.s); if(btn.dataset.s==='s-garden') renderShadow(); }
-function updateRing(){ const c = 2*Math.PI*104; const v = Math.max(0,Math.min(100,S.score)); $('ringfg').setAttribute('stroke-dasharray', `${c*v/100} ${c}`); $('score').textContent=v; $('score-mini').textContent=v; $('streak').textContent=S.streak; $('tags').textContent=S.tags; $('pet').classList.toggle('shiny', v>=70); $('bal').textContent = S.hideBal ? '•••••' : `${S.bal.toFixed(3)} XMR`; renderThings(); }
+function updateRing(){ const c = 2*Math.PI*104; const v = Math.max(0,Math.min(100,S.score)); $('ringfg').setAttribute('stroke-dasharray', `${c*v/100} ${c}`); $('score').textContent=v; $('score-mini').textContent=v; $('streak').textContent=S.streak; $('tags').textContent=S.tags; $('pet').classList.toggle('shiny', v>=70); $('bal').textContent = S.hideBal ? '•••••' : `${(S.homeCoin==='XMR'?S.bal:0).toFixed(3)} ${S.homeCoin}`; renderThings(); }
 const THINGS = [
   {e:'🔐', name:'A little safe under the bed', how:'you verified your backup', has:()=>true},
   {e:'🪴', name:'A plant that grows with your streak', how:'you water me (open the app) every day', has:()=>!$('c-water').classList.contains('need')},
@@ -403,6 +410,13 @@ function thingTap(i){ const t=THINGS[i]; showToast(t.has() ? `${t.name}. Here be
 function anim(cls){ const p=$('pet'); p.classList.remove('idle','bounce','wiggle','zoom'); void p.offsetWidth; p.classList.add(cls); setTimeout(()=>{p.classList.remove(cls); p.classList.add('idle');}, 1000); }
 function say(t){ $('say').innerHTML=t; }
 function toggleBal(){ S.hideBal=!S.hideBal; updateRing(); say(S.hideBal ? 'Shake trick: balance hidden. Handy on a crowded tram.' : 'Balance visible again.'); }
+const HOME_COIN = {
+  XMR:'My Monero wallet. Private by itself, so I always wear the mask here 🥷',
+  SOL:'My Solana wallet. The mask is optional here. Shadow mode is planned through Helius Privacy Rings: it hides the amount and which coin. Sender and receiver stay visible, for now. Try it in the 🌱 Garden.',
+  ETH:'My Ethereum wallet. The mask is optional here. Shadow mode is planned through RAILGUN: it hides sender, receiver, amount and token. It is slow to put on: about an hour after the coins go in. Try it in the 🌱 Garden.',
+  BTC:'My Bitcoin wallet. No mask: Bitcoin is public, and I will not wear a mask that is not true.'
+};
+function homeCoin(c){ S.homeCoin=c; document.querySelectorAll('#h-coins button').forEach(b=>b.classList.toggle('on', b.dataset.c===c)); updateRing(); say(HOME_COIN[c]); }
 function petTap(){ anim('wiggle'); say(S.species==='cat' ? 'Purr. (Slow blink.)' : 'Woof! (Tail wag.)'); }
 
 function care(k){
@@ -470,7 +484,8 @@ function scanAddr(){ S.scanned='4A1bPawPawDemo…k9Qz'; $('g-addr').value=S.scan
 function poison(){ if(!S.scanned){ showToast('Scan first, then paste.'); return; } $('g-addr').value='4A1bEviLDemo…x7Mn'; }
 const SHADOW = {
   XMR:{fixed:true,  on:'Shadow mode: always on', d:'Monero hides sender, receiver and amount by itself. I never take the mask off here.'},
-  SOL:{fixed:false, on:'Shadow mode: on', off:'Shadow mode: off. Tap to put the mask on', d:'Hides the amount and which coin. Sender and receiver stay visible, for now.', dOff:'A normal Solana payment. Everybody can see sender, receiver and amount.'},
+  SOL:{fixed:false, on:'Shadow mode: on', off:'Shadow mode: off. Tap to put the mask on', d:'Private route: Helius Privacy Rings. Hides the amount and which coin. Sender and receiver stay visible, for now.', dOff:'A normal Solana payment. Everybody can see sender, receiver and amount.'},
+  ETH:{fixed:false, on:'Shadow mode: on', off:'Shadow mode: off. Tap to put the mask on', d:'Private route: RAILGUN. Hides sender, receiver, amount and token. On real Ethereum the mask takes about an hour to put on after the coins go in.', dOff:'A normal Ethereum payment. Everybody can see sender, receiver and amount.'},
   BTC:{none:true, off:'No shadow on Bitcoin', dOff:'Bitcoin is public. Everybody can see sender, receiver and amount. I will not wear a mask that is not true.'}
 };
 function setCoin(c){ S.coin=c; S.shadow = !!SHADOW[c].fixed; document.querySelectorAll('#g-coins button').forEach(b=>b.classList.toggle('on', b.dataset.c===c)); $('g-bal').textContent=`${S.gardenBal.toFixed(2)} play-${c}`; renderShadow(); }
