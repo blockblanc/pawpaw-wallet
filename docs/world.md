@@ -8,7 +8,7 @@ A wallet is a list of menus. A world turns each menu into a place, so a newcomer
 ## 🗺️ Places = wallet features
 | Place | What you do there | Wallet feature |
 |---|---|---|
-| 🏠 Home (houseboat, rooftop or farm) | care for the pet, see your things | home screen |
+| 🏠 Home (houseboat, canal house or farm) | care for the pet, see your things | home screen |
 | 📬 Mailbox | pick up what arrived | receive |
 | 🛍️ Market stall | pay somebody | send |
 | 🦴 Burying spot / hiding place | put savings away | sleep wallet, cold storage |

@@ -6,6 +6,8 @@
 <title>PawPaw Prototype</title>
 <meta name="description" content="Clickable prototype of PawPaw Wallet: a self-custody wallet that is also a pet. No real keys, no network, demo only.">
 <style>
+  @font-face{font-family:"Zen Maru Gothic";font-weight:500;font-style:normal;font-display:swap;src:url(fonts/ZenMaruGothic-Medium-latin.woff2) format("woff2")}
+  @font-face{font-family:"Zen Maru Gothic";font-weight:700 800;font-style:normal;font-display:swap;src:url(fonts/ZenMaruGothic-Bold-latin.woff2) format("woff2")}
   :root{
     --bg:#f6ead8; --card:#fdf6ea; --ink:#1b2a5c; --muted:#6d7396; --accent:#1b2a5c; --on-accent:#fdf6ea; --accent-2:#f0b45a; --mint:#7fcfa9; --sky:#a8d8ff; --line:#eadcc6; --danger:#e2574c; --ring-bg:#eadcc6; --sky1:#cfe9ff; --sky2:#fff1d6;
     --shadow:0 10px 30px rgba(80,50,90,.10);
@@ -13,7 +15,7 @@
   @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#10162e; --card:#182042; --ink:#f8efdf; --muted:#aab0cf; --accent:#f0b45a; --on-accent:#10162e; --line:#2a3460; --ring-bg:#2a3460; --sky1:#2b2550; --sky2:#3a324b; --shadow:0 10px 30px rgba(0,0,0,.35);} }
   :root[data-theme="dark"]{ --bg:#10162e; --card:#182042; --ink:#f8efdf; --muted:#aab0cf; --accent:#f0b45a; --on-accent:#10162e; --line:#2a3460; --ring-bg:#2a3460; --sky1:#2b2550; --sky2:#3a324b; --shadow:0 10px 30px rgba(0,0,0,.35);}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-rounded,"SF Pro Rounded","Nunito","Quicksand",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:16px}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic",ui-rounded,"SF Pro Rounded","Nunito","Quicksand",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:16px}
   .note{max-width:420px;font-size:13px;color:var(--muted);text-align:center;margin:0 0 12px}
   .phone{width:100%;max-width:390px;height:780px;max-height:calc(100vh - 80px);background:var(--card);border-radius:36px;box-shadow:var(--shadow);border:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden;position:relative}
   .screen{display:none;flex:1;flex-direction:column;padding:22px 20px 16px;overflow-y:auto}
@@ -120,12 +122,13 @@
   .pick.pic{flex:0 0 auto;padding:0;border-width:3px;border-color:transparent;overflow:hidden;border-radius:22px;background:var(--bg)}
   .pick.pic.sel,.pick.pic:hover{border-color:var(--accent)}
   .pick.pic{position:relative}
-  .pick.pic img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:center 60%}
+  .pick.pic img,.pick.pic video{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;object-position:center 60%}
   .choice.wide .pick.pic img{aspect-ratio:12/5;object-position:center}
-  .pick.pic .lab{position:absolute;left:10px;top:10px;background:#fdf6ea;color:#1b2a5c;border-radius:12px;padding:4px 11px;font-weight:800;font-size:14px}
+  .pick.pic .lab{position:absolute;left:10px;top:10px;background:#fdf6ea;color:#1b2a5c;border-radius:999px;padding:4px 12px;font-weight:500;font-size:14px}
   .pick.pic .cap{font-size:12.5px;padding:5px 8px 7px}
   .scene{position:relative;width:100%;flex:0 0 auto;border-radius:24px;overflow:hidden;cursor:pointer;aspect-ratio:4/3;background:var(--line)}
-  .scene img{display:block;width:100%;height:100%;object-fit:cover;object-position:center bottom;filter:none;font-size:0}
+  .scene img,.scene video{display:block;width:100%;height:100%;object-fit:cover;object-position:center bottom;filter:none;font-size:0}
+  .scene [hidden]{display:none}
   .scene .idle{animation:drift 9s ease-in-out infinite}
   .scene .bounce,.scene .wiggle,.scene .zoom{animation:pop .7s ease}
   @keyframes drift{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
@@ -154,8 +157,8 @@
       <h1>Are you a cat or dog person?</h1>
       <p class="muted">I'm going to be your wallet. You can't choose wrong.</p>
       <div class="choice col">
-        <div class="pick pic" data-species="cat" onclick="pickOne(this);pickSpecies(this)"><img src="art/cat.jpg" alt="A dark fluffy kitten sitting on a canal bridge"><span class="lab">Cat</span><div class="muted cap">purrs while syncing</div></div>
-        <div class="pick pic" data-species="dog" onclick="pickOne(this);pickSpecies(this)"><img src="art/dog.jpg" alt="A fluffy puppy sitting on a canal bridge"><span class="lab">Dog</span><div class="muted cap">woofs on confirm · this puppy is a stand-in, the dog is still being drawn</div></div>
+        <div class="pick pic" data-species="cat" onclick="pickOne(this);pickSpecies(this)"><video src="art/cat.mp4" poster="art/cat.jpg" autoplay loop muted playsinline preload="auto" aria-label="A black and white kitten grooming its paw on a canal bridge"></video><span class="lab">Cat person</span><div class="muted cap">purrs while syncing</div></div>
+        <div class="pick pic" data-species="dog" onclick="pickOne(this);pickSpecies(this)"><video src="art/dog.mp4" poster="art/dog.jpg" autoplay loop muted playsinline preload="auto" aria-label="A caramel puppy wagging its tail on a canal bridge"></video><span class="lab">Dog person</span><div class="muted cap">woofs on confirm</div></div>
       </div>
       <button class="btn" id="b-welcome" disabled onclick="go('s-rhythm')">Next</button>
       <p class="muted" style="font-size:12px">You can change this later</p>
@@ -169,8 +172,8 @@
       <h1>Night owl or 5am club?</h1>
       <p class="muted">I'll keep the same hours as you.</p>
       <div class="choice col">
-        <div class="pick pic" onclick="pickOne(this);pickRhythm('owl')"><img src="art/owl.jpg" alt="The kitten by a lantern at night"><span class="lab">Night owl</span><div class="muted cap">dark look · one nudge at 21:00</div></div>
-        <div class="pick pic" onclick="pickOne(this);pickRhythm('early')"><img src="art/early.jpg" alt="The kitten stretching at sunrise"><span class="lab">5am club</span><div class="muted cap">light look · one nudge at 07:00</div></div>
+        <div class="pick pic" onclick="pickOne(this);pickRhythm('owl')"><img src="art/owl.jpg" alt="The kitten at a window at night, by a paper lamp"><span class="lab">Night owl</span><div class="muted cap">dark look · one nudge at 21:00</div></div>
+        <div class="pick pic" onclick="pickOne(this);pickRhythm('early')"><img src="art/early.jpg" alt="The kitten stretching on a jetty at sunrise"><span class="lab">5am club</span><div class="muted cap">light look · one nudge at 07:00</div></div>
       </div>
       <button class="btn" id="b-rhythm" disabled onclick="go('s-where')">Next</button>
       <p class="muted" style="font-size:12px">Stays on your phone. You can change this later</p>
@@ -185,7 +188,7 @@
       <p class="muted">Pure looks. Every home is the same size, whatever is in the wallet.</p>
       <div class="choice col wide">
         <div class="pick pic" onclick="pickOne(this);pickWhere('🛶','houseboat')"><img src="art/houseboat.jpg" alt="A houseboat on the canal"><span class="lab">Houseboat</span></div>
-        <div class="pick pic" onclick="pickOne(this);pickWhere('🏙️','rooftop')"><img src="art/rooftop.jpg" alt="A roof terrace over the city"><span class="lab">Rooftop</span></div>
+        <div class="pick pic" onclick="pickOne(this);pickWhere('🏛️','canal house')"><img src="art/canalhouse.jpg" alt="A grand canal house"><span class="lab">Canal house</span></div>
         <div class="pick pic" onclick="pickOne(this);pickWhere('🌾','farm')"><img src="art/farm.jpg" alt="A Dutch farm with a thatched roof"><span class="lab">Farm</span></div>
       </div>
       <button class="btn" id="b-where" disabled onclick="go('s-name')">Next</button>
@@ -239,7 +242,8 @@
   <section class="screen" id="s-home">
     <div class="topbar"><span id="h-stage">🐣 Kitten</span><button onclick="toggleTheme()">☀️/🌙</button></div>
     <div class="scene" onclick="petTap()">
-      <img class="idle" id="pet" src="art/nap.jpg" alt="Your pet at home">
+      <video class="idle" id="pet" src="art/cat.mp4" poster="art/cat.jpg" autoplay loop muted playsinline aria-label="Your pet by the canal"></video>
+      <img id="pet-night" src="art/owl.jpg" alt="Your pet at the window at night" hidden>
       <span class="where" id="h-where" onclick="event.stopPropagation();showToast('Home: ' + S.whereName + '. The same size for everybody.')">🛶</span>
       <span class="sky" id="h-sky" style="left:52px">☀️</span>
       <div class="ringmini" onclick="event.stopPropagation();showToast('Security score. Tap a care action to raise it. Balance never counts.')"><svg viewBox="0 0 230 230"><circle class="bgc" cx="115" cy="115" r="104"></circle><circle class="fgc" id="ringfg" cx="115" cy="115" r="104" stroke-dasharray="0 653"></circle></svg><span id="score-mini">40</span></div>
@@ -359,13 +363,11 @@ const $ = id => document.getElementById(id);
 function go(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $(id).classList.add('active'); }
 function showToast(t){ const el=$('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),2600); }
 function toggleTheme(){ const r=document.documentElement; r.dataset.theme = r.dataset.theme==='dark' ? 'light' : 'dark'; setSky(); setScene(); }
-function setScene(){ const dark = document.documentElement.dataset.theme==='dark'; let f, t;
-  if(S.species==='dog'){ f='dog'; t=`${S.name} · on the bridge`; }
-  else if(S.whereName==='rooftop'){ f='rooftop'; t=`${S.name}'s rooftop`; }
-  else if(S.whereName==='farm'){ f='farm'; t=`${S.name}'s farm`; }
-  else if(dark){ f='owl'; t=`${S.name} · up late`; }
-  else { f='nap'; t=`${S.name} · nap time`; }
-  $('pet').src=`art/${f}.jpg`; $('h-pill').textContent=t; }
+function setScene(){ const dark = document.documentElement.dataset.theme==='dark'; const v=$('pet'), n=$('pet-night');
+  const night = dark && S.species==='cat';
+  if(!night && !v.src.endsWith(`art/${S.species}.mp4`)){ v.poster=`art/${S.species}.jpg`; v.src=`art/${S.species}.mp4`; }
+  v.hidden=night; n.hidden=!night; if(night) v.pause(); else v.play().catch(()=>{});
+  $('h-pill').textContent = night ? `${S.name} · up late` : `${S.name} · by the canal`; }
 function setSky(){ $('h-sky').textContent = document.documentElement.dataset.theme==='dark' ? '🌙' : '☀️'; }
 function pickOne(el){ el.parentElement.querySelectorAll('.pick').forEach(p=>p.classList.remove('sel')); el.classList.add('sel'); }
 function pickRhythm(r){ S.rhythm=r; document.documentElement.dataset.theme = r==='owl' ? 'dark' : 'light'; $('b-rhythm').disabled=false; }
